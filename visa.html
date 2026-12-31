@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Uudenvuoden visa</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,#0b1030,#2a1454 60%,#4a1650) fixed;color:#fff;font:17px/1.4 system-ui,sans-serif;text-align:center;overflow-x:hidden}
+main{max-width:30rem;margin:auto;padding:max(1.25rem,env(safe-area-inset-top)) 1rem 2rem}
+.in{animation:in .45s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes in{from{opacity:0;transform:translateY(18px) scale(.96)}}
+h1{font-size:2.1rem;margin:.5rem 0;color:#ffd76a}h2{font-size:1.4rem;margin:.6rem 0}
+input,button{font:inherit;border:0;border-radius:1rem;padding:.9rem 1rem;width:100%;margin:.3rem 0}
+input{background:#fff;color:#14102e;text-align:center}
+button{background:#ffd76a;color:#2a1454;font-weight:700;cursor:pointer;transition:transform .12s,opacity .3s}
+button:active{transform:scale(.95)}button.ghost{background:#ffffff1f;color:#fff}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin:.4rem 0}
+.grid button{width:3rem;height:3rem;padding:0;background:#ffffff1f;font-size:1.5rem}
+.grid .sw{width:2rem;height:2rem;border-radius:50%}
+.grid [aria-pressed=true]{outline:3px solid #fff}
+.av{display:inline-grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:50%;font-size:1.5rem;flex:none}
+.big{width:6rem;height:6rem;font-size:3.5rem;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(5deg)}}
+.row{display:flex;align-items:center;gap:.6rem;background:#ffffff17;border-radius:1rem;padding:.45rem .7rem;margin:.35rem 0;text-align:left}
+.row b{margin-left:auto}.row.me{outline:2px solid #ffd76a}
+.code{font-size:3rem;font-weight:800;letter-spacing:.4rem}
+.bar{height:.6rem;background:#ffffff22;border-radius:1rem;overflow:hidden}
+.bar i{display:block;height:100%;background:#ffd76a;transform-origin:left;animation:drain linear forwards}
+@keyframes drain{to{transform:scaleX(0)}}
+.ans{min-height:4.2rem;text-align:left;color:#fff;font-size:1.1rem}
+.ans:nth-of-type(1){background:#d9304f}.ans:nth-of-type(2){background:#2563c9}.ans:nth-of-type(3){background:#a87400}.ans:nth-of-type(4){background:#1f8a4c}
+.ans:disabled{opacity:.35}.ans.picked{opacity:1;outline:4px solid #fff}
+.gain{font-size:3rem;font-weight:800;color:#ffd76a;animation:pop .6s both}
+@keyframes pop{from{transform:scale(0)}70%{transform:scale(1.25)}}
+.conf{position:fixed;top:-12px;width:9px;height:14px;pointer-events:none;animation:fall 3.5s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.in,.big,.gain,.conf{animation:none}.conf{display:none}}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#music{position:fixed;right:.75rem;bottom:calc(.75rem + env(safe-area-inset-bottom,0px));width:auto;padding:.6rem .9rem;background:#000a;color:#fff;font-size:.9rem;z-index:2}
+main{padding-bottom:5rem}
+@media (prefers-reduced-motion:reduce){#sky{display:none}}
+.ans.picked{outline:4px solid #fff}input[type=range]{padding:0;background:none;accent-color:#ffd76a;height:3rem}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:.4rem;height:17rem;margin:1rem 0}
+.col{width:32%;display:flex;flex-direction:column;align-items:center;overflow-wrap:anywhere;animation:rise .8s cubic-bezier(.2,.9,.3,1.3) both}
+.col div{width:100%;border-radius:1rem 1rem 0 0;font-size:2.5rem;padding-top:.6rem;background:linear-gradient(#ffd76a,#b7791f)}
+@keyframes rise{from{opacity:0;transform:translateY(8rem)}}
+.react{position:fixed;bottom:4rem;font-size:2.5rem;pointer-events:none;animation:float 2.5s ease-out forwards;z-index:3}
+@keyframes float{to{transform:translateY(-60vh) scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.col{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<main id="app"></main>
+<button id="music">🔇 Musiikki</button>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const Q=[
+['Missä maassa uusi vuosi alkaa ensimmäisten joukossa?','Kiribati','Japani','Suomi','Brasilia'],
+{k:'multi',q:'Missä uusi vuosi alkaa ennen Suomea? Valitse kaikki oikeat.',ok:['Japani','Uusi-Seelanti'],no:['Brasilia','Yhdysvallat']},
+['Mikä laskeutuu New Yorkin Times Squarella keskiyöllä?','Valopallo','Kultainen tähti','Jättikello','Samppanjapullo'],
+{k:'txt',q:'Mitä Suomessa on perinteisesti valettu uutena vuotena?',ok:['tina','tinaa'],show:'Tinaa'},
+['Mikä on tyypillinen suomalainen uudenvuodenaaton herkku?','Nakit ja perunasalaatti','Mämmi','Joulukinkku','Laskiaispulla'],
+{k:'txt',q:'Mitä kuplivaa juomaa keskiyöllä usein poksautetaan?',ok:['samppanja','samppanjaa','kuohuviini','kuohuviiniä','kuohari','kuoharia','skumppa','skumppaa','shampanja','champagne'],show:'Samppanjaa tai kuohuviiniä'},
+{k:'txt',q:'Mitä hedelmiä Espanjassa syödään 12 kappaletta keskiyöllä?',ok:['viinirypäle','viinirypäleet','viinirypäleitä','rypäle','rypäleet','rypäleitä'],show:'Viinirypäleitä'},
+['Minkä värisiin vaatteisiin Brasiliassa pukeudutaan uutena vuotena onnen toivossa?','Valkoisiin','Mustiin','Vihreisiin','Violetteihin'],
+['Mikä ruoka tuo Italiassa perinteisesti rahaonnea uutena vuotena?','Linssit','Pizza','Oliivit','Risotto'],
+['Mitä Tanskassa on tapana tehdä ystävien ovella?','Rikkoa lautasia','Sytyttää nuotio','Jättää leipä','Soittaa rumpua'],
+['Missä kaupungissa uudenvuoden raketit ammutaan kuuluisalta satamasillalta?','Sydney','Lontoo','Dubai','Rio de Janeiro'],
+['Minkä eläimen vuosi alkaa kiinalaisessa kalenterissa 2027?','Vuohi','Hevonen','Lohikäärme','Tiikeri'],
+['Milloin yksityiset saavat Suomessa ampua ilotulitteita uutena vuotena?','Klo 18–02','Klo 12–24','Klo 20–06','Vain klo 23–01'],
+{k:'num',q:'Meillä alkaa vuosi 2027. Mikä vuosi Thaimaan kalenterissa silloin on?',a:2570,min:1900,max:2700,tol:400},
+{k:'num',q:'Entä mikä vuosi on tammikuussa 2027 Etiopian kalenterissa?',a:2019,min:1900,max:2100,tol:100}];
+const SECS=25,AV=['🦊','🐼','🐸','🦄','🐧','🐯','🐙','👽','🤖','🎅','🐶','🐱'],COL=['#d9304f','#2563c9','#1f8a4c','#a87400','#7c3aed','#0e7490'];
+const app=document.getElementById('app'),pick=a=>a[Math.random()*a.length|0];
+const me={name:'',av:pick(AV),col:pick(COL)};
+let peer,conn,host=null,myPick=null;
+function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+const avatar=(p,c='')=>{const a=el('span',{className:'av '+c},p.av);a.style.background=p.col;return a};
+function screen(...kids){app.textContent='';const s=el('div',{className:'in'},...kids);app.append(s);return s}
+const btn=(t,fn,c='')=>el('button',{onclick:fn,className:c},t);
+function confetti(){for(let i=0;i<90;i++){const c=el('i',{className:'conf'});c.style.cssText=`left:${Math.random()*100}vw;background:${pick(COL.concat('#ffd76a','#fff'))};animation-delay:${Math.random()*1.5}s`;document.body.append(c);setTimeout(()=>c.remove(),5500)}}
+
+function start(msg=''){
+  const code=new URLSearchParams(location.search).get('peli');
+  const big=avatar(me,'big');
+  const name=el('input',{placeholder:'Nimimerkkisi',maxLength:14,value:me.name});
+  name.oninput=()=>me.name=name.value;
+  const choices=(list,key,cls)=>{const g=el('div',{className:'grid'});list.forEach(v=>{const b=btn(cls?'':v,()=>{me[key]=v;big.textContent=me.av;big.style.background=me.col;for(const o of g.children)o.setAttribute('aria-pressed',o===b)},cls);if(cls){b.style.background=v;b.ariaLabel='Väri '+v}b.setAttribute('aria-pressed',me[key]===v);g.append(b)});return g};
+  const room=el('input',{placeholder:'Pelikoodi',maxLength:4,value:code||''});
+  const need=fn=>()=>{me.name=me.name.trim();if(!me.name){name.focus();name.placeholder='Kirjoita ensin nimi';return}fn()};
+  screen(el('h1',{},'🎆 Uudenvuoden visa'),big,name,choices(AV,'av'),choices(COL,'col','sw'),room,
+    btn('Liity peliin',need(()=>join(room.value.trim().toUpperCase()))),
+    ...(code?[]:[btn('Luo uusi peli',need(create),'ghost')]),el('p',{},msg));
+}
+const wait=t=>screen(avatar(me,'big'),el('h2',{},t));
+function fail(m){host=null;if(peer)peer.destroy();peer=conn=null;start(m)}
+
+function create(){
+  if(!window.Peer)return start('Yhteyspalvelu ei latautunut. Päivitä sivu.');
+  const code=Array.from({length:4},()=>pick('ABCDEFGHJKLMNPQRSTUVWXYZ23456789')).join('');
+  wait('Luodaan peliä…');
+  peer=new Peer('uvvisa27-'+code);
+  peer.on('open',()=>{
+    host={code,players:[],n:-1,phase:'lobby',timer:0};
+    add(me,m=>show(m));
+    navigator.wakeLock?.request('screen').catch(()=>{});
+  });
+  peer.on('connection',c=>{
+    let p=null;
+    c.on('data',d=>{
+      if(d.t==='join'&&!p){p=add(d,m=>c.open&&c.send(m),c)}
+      else if(d.t==='ans'&&p)answer(p,d);
+      else if(d.t==='react'&&p)react(d.e)
+    });
+    c.on('close',()=>{if(!p||p.conn!==c)return;p.on=false;if(host.phase==='lobby')lobby();else check()});
+  });
+  peer.on('disconnected',()=>{if(!peer.destroyed)peer.reconnect()});
+  peer.on('error',e=>{if(!host)fail('Pelin luonti ei onnistunut ('+e.type+'). Yritä uudelleen.')});
+}
+function add(d,send,c){
+  let name=String(d.name).slice(0,14)||'Pelaaja';
+  let p=host.players.find(x=>x.name===name&&!x.on);
+  if(!p){while(host.players.some(x=>x.name===name))name+='*';p={name,score:0,right:0,streak:0};host.players.push(p)}
+  Object.assign(p,{av:AV.includes(d.av)?d.av:AV[0],col:COL.includes(d.col)?d.col:COL[0],send,conn:c,on:true});
+  if(host.phase==='lobby')lobby();
+  else if(host.phase==='q')p.send(question());
+  else p.send({t:'wait'});
+  return p;
+}
+const EMO=['🎉','😂','😱','👏','🔥'];
+let lastReact=0;
+const react=e=>{if(EMO.includes(e))all({t:'react',e})};
+const reactions=()=>el('div',{className:'grid'},...EMO.map(e=>btn(e,()=>{
+  if(Date.now()-lastReact<800)return;lastReact=Date.now();
+  if(host)react(e);else conn.send({t:'react',e});
+})));
+const all=m=>host.players.forEach(p=>p.on&&p.send(typeof m==='function'?m(p):m));
+const pub=p=>({name:p.name,av:p.av,col:p.col,score:p.score,right:p.right,streak:p.streak});
+const board=()=>[...host.players].sort((a,b)=>b.score-a.score).map(pub);
+function lobby(){all({t:'lobby',code:host.code,players:host.players.filter(p=>p.on).map(pub)})}
+const question=()=>({t:'q',n:host.n,total:Q.length,text:Q[host.n].q||Q[host.n][0],k:Q[host.n].k||'one',min:Q[host.n].min,max:Q[host.n].max,opts:host.opts,left:Math.max(0,(host.end-Date.now())/1000)});
+function next(){
+  if(++host.n>=Q.length){host.phase='end';return all({t:'end',board:board()})}
+  host.phase='q';const x=Q[host.n];host.opts=(x.k==='multi'?x.ok.concat(x.no):x.k?[]:x.slice(1)).sort(()=>Math.random()-.5);host.end=Date.now()+SECS*1000;
+  host.players.forEach(p=>{p.ans=null;p.gain=0;p.hit=false});
+  all(question());
+  host.timer=setTimeout(reveal,SECS*1000);
+}
+function answer(p,d){
+  if(host.phase!=='q'||d.n!==host.n||p.ans!==null)return;
+  p.ans=d.v;
+  all({t:'count',a:host.players.filter(x=>x.on&&x.ans!==null).length,b:host.players.filter(x=>x.on).length});
+  const f=grade(Q[host.n],d.v);
+  p.hit=f>=.9;
+  if(f>0)p.gain=Math.round(f*(Q[host.n].k==='num'?1000:500+500*Math.max(0,host.end-Date.now())/(SECS*1000)));
+  check();
+}
+function grade(x,v){
+  if(x.k==='txt')return x.ok.includes(String(v).trim().toLowerCase())?1:0;
+  if(x.k==='num')return Math.max(0,1-Math.abs(v-x.a)/Math.max(x.a-x.min,x.max-x.a))**2;
+  const picked=[].concat(v).map(i=>host.opts[i]);
+  if(x.k==='multi')return picked.length===x.ok.length&&x.ok.every(o=>picked.includes(o))?1:0;
+  return picked[0]===x[1]?1:0;
+}
+const solution=x=>x.k==='txt'?x.show:x.k==='num'?String(x.a):x.k==='multi'?x.ok.join(' ja '):x[1];
+function check(){if(host.phase==='q'&&host.players.every(p=>!p.on||p.ans!==null))reveal()}
+function reveal(){
+  if(host.phase!=='q')return;
+  host.phase='rev';clearTimeout(host.timer);
+  host.players.forEach(p=>{
+    if(p.hit){p.right++;p.streak++;if(p.streak>1)p.gain+=Math.min(p.streak-1,3)*100}else p.streak=0;
+    p.score+=p.gain;
+  });
+  const b=board();
+  all(p=>({t:'rev',correct:solution(Q[host.n]),gain:p.gain,me:p.name,board:b,last:host.n===Q.length-1}));
+}
+
+function join(code){
+  if(!window.Peer)return start('Yhteyspalvelu ei latautunut. Päivitä sivu.');
+  if(code.length!==4)return start('Pelikoodissa on 4 merkkiä.');
+  wait('Liitytään…');
+  peer=new Peer();
+  const slow=setTimeout(()=>fail('Yhteyttä ei saatu. Tarkista koodi tai kokeile samaa Wi-Fi-verkkoa.'),15000);
+  peer.on('open',()=>{
+    conn=peer.connect('uvvisa27-'+code,{reliable:true});
+    conn.on('open',()=>{clearTimeout(slow);conn.send({t:'join',name:me.name,av:me.av,col:me.col})});
+    conn.on('data',show);
+    conn.on('close',()=>fail('Yhteys katkesi. Liity uudelleen samalla nimellä.'));
+  });
+  peer.on('error',e=>{clearTimeout(slow);fail(e.type==='peer-unavailable'?'Peliä ei löytynyt. Tarkista koodi.':'Yhteysvirhe ('+e.type+').')});
+}
+
+const podium=b=>el('div',{className:'podium'},...[[1,'8rem','🥈',.9],[0,'11rem','🥇',1.8],[2,'6rem','🥉',.2]].filter(x=>b[x[0]]).map(([i,h,medal,delay])=>{
+  const step=el('div',{},medal);step.style.height=h;
+  const c=el('div',{className:'col'},avatar(b[i]),el('span',{},b[i].name),step);
+  c.style.animationDelay=delay+'s';return c;
+}));
+const rows=(list,mine)=>list.map((p,i)=>{const r=el('div',{className:'row in'+(p.name===mine?' me':'')},['🥇','🥈','🥉'][i]||String(i+1)+'.',avatar(p),p.name+(p.streak>1?' 🔥'+p.streak:''),el('b',{},String(p.score)));r.style.animationDelay=i*.12+'s';return r});
+function show(m){
+  if(m.t==='react'){const r=el('span',{className:'react'},m.e);r.style.left=10+Math.random()*75+'vw';document.body.append(r);setTimeout(()=>r.remove(),2600);return}
+  if(m.t==='wait')wait('Mukana olet! Seuraava kysymys alkaa pian.');
+  if(m.t==='lobby'){
+    const url=location.origin+location.pathname+'?peli='+m.code;
+    const share=btn('Jaa kutsulinkki',async()=>{try{if(navigator.share)await navigator.share({title:'Uudenvuoden visa',url});else{await navigator.clipboard.writeText(url);share.textContent='Linkki kopioitu'}}catch(e){}},'ghost');
+    screen(el('p',{},'Pelikoodi'),el('div',{className:'code'},m.code),share,el('h2',{},'Pelaajat '+m.players.length),
+      ...m.players.map(p=>el('div',{className:'row in'},avatar(p),p.name)),
+      host?btn('Aloita peli',next):el('p',{},'Odotetaan, että peli alkaa…'));
+  }
+  if(m.t==='q'){
+    myPick=null;
+    const i=el('i');i.style.animationDuration=m.left+'s';
+    const s=screen(el('p',{},`Kysymys ${m.n+1}/${m.total}`),el('div',{className:'bar'},i),el('h2',{},m.text));
+    const send=v=>{
+      if(myPick!==null)return;myPick=v;navigator.vibrate?.(30);
+      s.querySelectorAll('button,input').forEach(x=>x.disabled=true);
+      const d={t:'ans',n:m.n,v};
+      if(host)answer(host.players[0],d);else conn.send(d);
+    };
+    if(m.k==='txt'){
+      const field=el('input',{placeholder:'Kirjoita vastaus',maxLength:30,autocomplete:'off'});
+      field.onkeydown=e=>{if(e.key==='Enter'&&field.value.trim())send(field.value)};
+      s.append(field,btn('Vastaa',()=>{if(field.value.trim())send(field.value)}));
+    }else if(m.k==='num'){
+      const mid=Math.round((m.min+m.max)/2),out=el('div',{className:'gain'},String(mid));
+      const r=el('input',{type:'range',min:m.min,max:m.max,value:mid});
+      r.oninput=()=>out.textContent=r.value;
+      const step=d=>()=>{r.value=+r.value+d;r.oninput()};
+      const fine=el('div',{className:'grid'},btn('−',step(-1)),btn('+',step(1)));
+      s.append(el('p',{},'Liu’uta janaa. Mitä lähemmäs, sitä enemmän pisteitä!'),out,r,fine,btn('Lukitse vastaus',()=>send(+r.value)));
+    }else{
+      const chosen=new Set();
+      m.opts.forEach((o,k)=>s.append(btn('▲◆●■'[k]+'  '+o,e=>{
+        const b=e.currentTarget;
+        if(m.k!=='multi'){b.classList.add('picked');return send(k)}
+        if(chosen.has(k))chosen.delete(k);else chosen.add(k);
+        b.classList.toggle('picked',chosen.has(k));
+      },'ans')));
+      if(m.k==='multi')s.append(btn('Lukitse valinnat',()=>{if(chosen.size)send([...chosen])}));
+    }
+    s.append(el('p',{id:'count'}));
+  }
+  if(m.t==='count'){const c=document.getElementById('count');if(c)c.textContent=`Vastanneet ${m.a}/${m.b}`}
+  if(m.t==='rev'){
+    if(m.gain)confetti();
+    screen(el('h2',{},m.gain?'Pisteitä tuli! 🎉':'Ei tällä kertaa'),el('div',{className:'gain'},'+'+m.gain),el('p',{},'Oikea vastaus: '+m.correct),...rows(m.board,m.me),reactions(),
+      host?btn(m.last?'Näytä voittaja':'Seuraava kysymys',next):el('p',{},'Odotetaan seuraavaa…'));
+  }
+  if(m.t==='end'){
+    confetti();setTimeout(confetti,1800);
+    const w=m.board[0];
+    screen(el('h1',{},'🏆 '+w.name+' voitti!'),podium(m.board),el('h2',{},'Lopputulokset'),...m.board.map((p,i)=>el('div',{className:'row'},String(i+1)+'.',avatar(p),p.name+' · '+p.right+'/'+Q.length+' oikein',el('b',{},String(p.score)))),reactions(),el('h2',{},'Hyvää uutta vuotta 2027! 🎇'),
+      host?btn('Pelaa uudelleen',()=>{host.n=-1;host.phase='lobby';host.players.forEach(p=>{p.score=0;p.right=0;p.streak=0});lobby()}):el('p',{},'Kiitos pelistä!'));
+  }
+}
+addEventListener('beforeunload',e=>{if(host)e.preventDefault()});
+start();
+
+const sky=document.getElementById('sky'),g=sky.getContext('2d');
+if(g){
+  let bits=[],last=0;
+  const size=()=>{sky.width=innerWidth;sky.height=innerHeight};
+  addEventListener('resize',size);size();
+  const frame=t=>{
+    g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,0,sky.width,sky.height);
+    g.globalCompositeOperation='lighter';
+    if(t-last>800&&bits.length<250){
+      last=t;const x=Math.random()*sky.width,y=Math.random()*sky.height*.6,hue=Math.random()*360;
+      for(let i=0;i<50;i++){const a=i/50*6.283,v=1+Math.random()*2.5;bits.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,life:1,hue})}
+    }
+    bits=bits.filter(b=>b.life>0);
+    for(const b of bits){b.x+=b.dx;b.y+=b.dy;b.dy+=.025;b.dx*=.98;b.life-=.014;g.fillStyle=`hsla(${b.hue},95%,65%,${Math.max(0,b.life)*.7})`;g.fillRect(b.x,b.y,2.5,2.5)}
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+// Auld Lang Syne (perinteinen skotlantilainen sävelmä), [MIDI-nuotti, iskut]
+const TUNE=[[60,1],[65,1.5],[64,.5],[65,1],[69,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[65,.5],[69,1],[72,1],[74,3],[74,1],[72,1.5],[69,.5],[69,1],[65,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[62,.5],[62,1],[60,1],[65,3]];
+const mb=document.getElementById('music');
+let ac=null,playing=false,loop=0,out=null;
+function play(){
+  let t=ac.currentTime+.1;
+  for(const [n,len] of TUNE){
+    const o=ac.createOscillator(),v=ac.createGain(),d=len*.55;
+    o.type='triangle';o.frequency.value=440*2**((n-69)/12);
+    v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.12,t+.04);v.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(v).connect(out);o.start(t);o.stop(t+d);t+=d;
+  }
+  loop=setTimeout(play,(t-ac.currentTime+1)*1000);
+}
+function music(on){
+  const A=window.AudioContext||window.webkitAudioContext;
+  if(!A||on===playing)return;
+  playing=on;mb.textContent=on?'🔊 Musiikki':'🔇 Musiikki';
+  clearTimeout(loop);if(out)out.disconnect();
+  if(!on)return;
+  ac=ac||new A();ac.resume();out=ac.createGain();out.connect(ac.destination);play();
+}
+mb.onclick=()=>music(!playing);
+// musiikki käynnistyy vain pelin luojalla, muut voivat laittaa sen päälle
+addEventListener('click',e=>{if(e.target.textContent==='Luo uusi peli'&&me.name.trim())music(true)},true);
+</script>
+</body>
+</html>
